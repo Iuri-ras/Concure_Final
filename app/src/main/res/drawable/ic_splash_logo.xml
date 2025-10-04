@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    
+    <!-- Background Circle -->
+    <path
+        android:fillColor="@color/primary"
+        android:pathData="M60,10 A50,50 0 1,1 60,110 A50,50 0 1,1 60,10 Z"/>
+    
+    <!-- Water Drop Icon -->
+    <path
+        android:fillColor="@color/white"
+        android:pathData="M60,35 C55,45 45,55 45,65 C45,73.28 51.72,80 60,80 C68.28,80 75,73.28 75,65 C75,55 65,45 60,35 Z"/>
+    
+    <!-- Temperature Icon -->
+    <path
+        android:fillColor="@color/secondary"
+        android:pathData="M52,42 L52,60 C49,62 47,65 47,68 C47,72.42 50.58,76 55,76 C59.42,76 63,72.42 63,68 C63,65 61,62 58,60 L58,42 Z"
+        android:strokeColor="@color/white"
+        android:strokeWidth="1"/>
+</vector>

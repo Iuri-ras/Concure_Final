@@ -1,0 +1,69 @@
+<resources>
+    <string name="app_name">ConCure</string>
+    
+    <!-- Main Screen -->
+    <string name="title_dashboard">Concure</string>
+    <string name="temperature_label">Temperature</string>
+    <string name="moisture_label">Moisture</string>
+    <string name="celsius_unit">°C</string>
+    <string name="percent_unit">%</string>
+    <string name="chart_title">Sensor Data trends</string>
+    <string name="scan_connect_button">Scan &amp; Connect to ESP32</string>
+    <string name="logs_title">Logs</string>
+    
+    <!-- Bottom Navigation -->
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_logs">Logs</string>
+    <string name="nav_settings">Settings</string>
+    
+    <!-- Splash Screen -->
+    <string name="splash_tagline">Smart Concrete Curing Monitor</string>
+    
+    <!-- Default Values -->
+    <string name="default_temperature">--</string>
+    <string name="default_moisture">--</string>
+    <string name="default_log">Waiting for connection…</string>
+    
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_device">Device Settings</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_about">About</string>
+    
+    <!-- Notifications -->
+    <string name="notifications_title">Notifications</string>
+    <string name="no_new_alerts">No new alerts</string>
+    
+    <!-- Connection Status -->
+    <string name="status_connected">Connected to ESP32</string>
+    <string name="status_disconnected">Disconnected</string>
+    <string name="status_scanning">Scanning for devices…</string>
+    <string name="connecting">Connecting…</string>
+    <string name="connect">Connect</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="connected_to_esp32">Connected to ESP32</string>
+    <string name="connection_failed">Connection failed</string>
+    
+    <!-- Prediction -->
+    <string name="prediction_title">Curing Progress</string>
+    <string name="view_calendar">View Calendar</string>
+    <string name="estimated_strength">~%1$.1f MPa</string>
+    
+    <!-- Battery Status -->
+    <string name="battery_status">Battery Status</string>
+    <string name="device_battery">Device Battery</string>
+    <string name="not_available">Not available</string>
+    <string name="battery_percent">%d%%</string>
+    
+    <!-- Device Status -->
+    <string name="device_status">Device Status</string>
+    <string name="signal_strength">Signal Strength</string>
+    <string name="last_updated">Last Updated</string>
+    <string name="just_now">Just now</string>
+    <string name="maturity_index">Maturity: %1$.0f°C·h</string>
+    <string name="estimated_completion">Estimated Completion</string>
+    <string name="calculating">Calculating…</string>
+    <string name="prediction_for_date">Prediction for %1$s</string>
+    <string name="estimated_strength_placeholder">-- MPa</string>
+    <string name="maturity_index_placeholder">Maturity: --°C·h</string>
+</resources>

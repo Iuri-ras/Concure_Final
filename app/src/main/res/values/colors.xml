@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Background Colors -->
+    <color name="background">#F5F5F5</color>
+    <color name="surface">#FFFFFF</color>
+    
+    <!-- Primary Colors -->
+    <color name="primary">#1565C0</color>
+    <color name="primary_dark">#0D47A1</color>
+    
+    <!-- Secondary Colors -->
+    <color name="secondary">#26A69A</color>
+    <color name="secondary_dark">#00897B</color>
+    <color name="teal_600">#00897B</color>  <!-- Same as secondary_dark -->
+    <color name="teal_700">#00796B</color>
+    <color name="teal_800">#00695C</color>
+    <color name="teal_900">#004D40</color>
+    
+    <!-- Accent Colors -->
+    <color name="accent">#43A047</color>
+    
+    <!-- Status Colors -->
+    <color name="error">#D32F2F</color>
+    <color name="warning">#FFA000</color>
+    <color name="success">#43A047</color>
+    
+    <!-- Text Colors -->
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#757575</color>
+    <color name="text_hint">#BDBDBD</color>
+    <color name="text_on_primary">#FFFFFF</color>
+    
+    <!-- Utility Colors -->
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+    <color name="transparent">#00000000</color>
+    
+    <!-- Gradient Colors -->
+    <color name="gradient_temp_start">#1565C0</color>
+    <color name="gradient_temp_end">#D32F2F</color>
+    <color name="gradient_humidity_start">#26A69A</color>
+    <color name="gradient_humidity_end">#43A047</color>
+    
+    <!-- Card Colors -->
+    <color name="card_background">#FFFFFF</color>
+    <color name="card_elevation">#0A000000</color>
+    
+    <!-- Surface Colors (Material 3) -->
+    <color name="surface_container_highest">#E6E6E6</color>
+    <color name="surface_variant">#E7E0EC</color>
+    <color name="on_surface_variant">#49454F</color>
+    
+    <!-- Container colors -->
+    <color name="primary_light">#B6C4FF</color>
+    <color name="secondary_light">#C8E6C9</color>
+    <color name="accent_light">#B3E5FC</color>
+    
+    <!-- Text on colors -->
+    <color name="on_primary">#FFFFFF</color>
+    <color name="on_secondary">#000000</color>
+    <color name="on_surface">#1C1B1F</color>
+    <color name="on_background">#1C1B1F</color>
+    
+    <!-- Outline color -->
+    <color name="outline">#79747E</color>
+    
+    <!-- Divider -->
+    <color name="divider">#1F000000</color>
+    
+    <!-- Neumorphic Colors -->
+    <color name="neumorphic_background">#F0F0F0</color>
+    <color name="neumorphic_shadow_dark">#D1D9E6</color>
+    <color name="neumorphic_shadow_light">#FFFFFF</color>
+</resources>
