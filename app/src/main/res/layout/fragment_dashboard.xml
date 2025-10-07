@@ -264,13 +264,45 @@
                         app:drawableTint="@color/primary"/>
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_connect"
+                        android:id="@+id/btn_test"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/connect"
+                        android:layout_marginEnd="4dp"
+                        android:text="Test"
+                        android:enabled="false"
                         app:icon="@drawable/ic_bluetooth_connected"
                         app:iconTint="@color/primary"/>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_led_on"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:text="LED ON"
+                        android:enabled="false"
+                        app:icon="@drawable/ic_bluetooth_connected"
+                        app:iconTint="@color/primary"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_connect"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/connect"
+            app:icon="@drawable/ic_bluetooth_connected"
+            app:iconTint="@color/primary"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_permissions"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Permissions"
+            android:layout_marginStart="4dp"
+            app:icon="@drawable/ic_settings"
+            app:iconTint="@color/primary"/>
                 </LinearLayout>
 
                 <TextView

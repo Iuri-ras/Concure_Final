@@ -100,24 +100,108 @@ class DashboardFragment : Fragment() {
     }
     
     private fun setupConnectButton() {
-        binding.btnConnect.setOnClickListener {
+        
+        binding.btnTest.setOnClickListener {
             if (isConnected) {
-                // Disconnect
-                bluetoothManager.disconnect()
-                binding.btnConnect.text = getString(R.string.connect)
-                binding.textDeviceStatus.text = getString(R.string.status_disconnected)
-                isConnected = false
+                updateLog("Sending test command to ESP32...")
+                bluetoothManager.sendTestCommand()
+            }
+        }
+        
+        binding.btnLedOn.setOnClickListener {
+            if (isConnected) {
+                updateLog("Sending LED ON command to ESP32...")
+                bluetoothManager.sendData("LED_ON")
+            }
+        }
+        
+        binding.btnPermissions.setOnClickListener {
+            updateLog("=== PERMISSION DIAGNOSTIC ===")
+            updateLog("Android version: ${Build.VERSION.SDK_INT}")
+            updateLog("Checking current permission status...")
+            
+            // Check and log current permissions
+            val requiredPermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                arrayOf(
+                    Manifest.permission.BLUETOOTH_SCAN,
+                    Manifest.permission.BLUETOOTH_CONNECT,
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
             } else {
-                // Connect
-                binding.btnConnect.text = getString(R.string.connecting)
-                binding.btnConnect.isEnabled = false
-                binding.textDeviceStatus.text = getString(R.string.connecting)
-                
-                // Check permissions first
-                if (checkBluetoothPermissions()) {
-                    bluetoothManager.startScan()
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                    Manifest.permission.BLUETOOTH,
+                    Manifest.permission.BLUETOOTH_ADMIN
+                )
+            }
+            
+            var allGranted = true
+            requiredPermissions.forEach { permission ->
+                val granted = ContextCompat.checkSelfPermission(requireContext(), permission) == PackageManager.PERMISSION_GRANTED
+                updateLog("$permission: ${if (granted) "GRANTED" else "DENIED"}")
+                if (!granted) allGranted = false
+            }
+            
+            if (allGranted) {
+                updateLog("✅ All permissions granted! Try scanning now.")
+            } else {
+                updateLog("❌ Some permissions missing. Requesting permissions...")
+                updateLog("If permission dialog doesn't appear, try:")
+                updateLog("1. Settings → Privacy & security → Permission manager")
+                updateLog("2. Look for 'Bluetooth' or 'BLE'")
+                updateLog("3. Find 'ConCure' and set to 'Allow'")
+            }
+            
+            // Force permission request
+            updateLog("Requesting permissions now...")
+            requestPermissionLauncher.launch(requiredPermissions)
+        }
+        
+        // Add long press on connect button to show device list
+        binding.btnConnect.setOnLongClickListener {
+            if (!isConnected) {
+                showDeviceList()
+                true
+            } else {
+                false
+            }
+        }
+        
+        // Add double tap to force scan without filters
+        var lastTapTime = 0L
+        binding.btnConnect.setOnClickListener {
+            val currentTime = System.currentTimeMillis()
+            if (currentTime - lastTapTime < 500) {
+                // Double tap - force scan without filters
+                if (!isConnected) {
+                    updateLog("Double tap detected - forcing scan without filters...")
+                    bluetoothManager.forceScanWithoutFilters()
+                }
+            } else {
+                // Single tap - normal behavior
+                if (isConnected) {
+                    // Disconnect
+                    bluetoothManager.disconnect()
+                    binding.btnConnect.text = getString(R.string.connect)
+                    binding.textDeviceStatus.text = getString(R.string.status_disconnected)
+                    binding.btnTest.isEnabled = false
+                    binding.btnLedOn.isEnabled = false
+                    isConnected = false
+                } else {
+                    // Connect
+                    binding.btnConnect.text = getString(R.string.connecting)
+                    binding.btnConnect.isEnabled = false
+                    binding.textDeviceStatus.text = getString(R.string.connecting)
+                    
+                    // Check permissions first
+                    if (checkBluetoothPermissions()) {
+                        bluetoothManager.startScan()
+                    }
                 }
             }
+            lastTapTime = currentTime
         }
     }
     
@@ -126,7 +210,8 @@ class DashboardFragment : Fragment() {
             val permissions = arrayOf(
                 Manifest.permission.BLUETOOTH_SCAN,
                 Manifest.permission.BLUETOOTH_CONNECT,
-                Manifest.permission.ACCESS_FINE_LOCATION
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
             )
             
             val allGranted = permissions.all {
@@ -134,23 +219,32 @@ class DashboardFragment : Fragment() {
             }
             
             if (!allGranted) {
+                updateLog("Requesting BLE permissions for Android ${Build.VERSION.SDK_INT}...")
                 requestPermissionLauncher.launch(permissions)
                 false
             } else {
+                updateLog("All BLE permissions granted!")
                 true
             }
         } else {
             // For Android 11 and below
-            if (ContextCompat.checkSelfPermission(
-                    requireContext(),
-                    Manifest.permission.ACCESS_FINE_LOCATION
-                ) != PackageManager.PERMISSION_GRANTED
-            ) {
-                requestPermissionLauncher.launch(
-                    arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
-                )
+            val permissions = arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.BLUETOOTH,
+                Manifest.permission.BLUETOOTH_ADMIN
+            )
+            
+            val allGranted = permissions.all {
+                ContextCompat.checkSelfPermission(requireContext(), it) == PackageManager.PERMISSION_GRANTED
+            }
+            
+            if (!allGranted) {
+                updateLog("Requesting Bluetooth permissions for Android ${Build.VERSION.SDK_INT}...")
+                requestPermissionLauncher.launch(permissions)
                 false
             } else {
+                updateLog("All Bluetooth permissions granted!")
                 true
             }
         }
@@ -165,6 +259,8 @@ class DashboardFragment : Fragment() {
                 binding.btnConnect.text = getString(R.string.disconnect)
                 binding.textDeviceStatus.text = "Connected to $deviceName"
                 binding.btnConnect.isEnabled = true
+                binding.btnTest.isEnabled = true
+                binding.btnLedOn.isEnabled = true
                 isConnected = true
                 // Reset battery UI on new connection
                 batteryLevel = -1
@@ -177,6 +273,8 @@ class DashboardFragment : Fragment() {
                 binding.btnConnect.text = getString(R.string.connect)
                 binding.textDeviceStatus.text = getString(R.string.status_disconnected)
                 binding.btnConnect.isEnabled = true
+                binding.btnTest.isEnabled = false
+                binding.btnLedOn.isEnabled = false
                 isConnected = false
             }
         }
@@ -193,6 +291,19 @@ class DashboardFragment : Fragment() {
                     message.startsWith("BATT:") -> {
                         updateBatteryLevel(message.removePrefix("BATT:").trim().toIntOrNull() ?: -1)
                     }
+                    message.startsWith("Temp:") -> {
+                        // Handle ESP32 format: "Temp: 25.5°C"
+                        parseESP32Temperature(message)
+                    }
+                    message.contains("TEST") || message.contains("Echo:") -> {
+                        updateLog("ESP32 responded to test command: $message")
+                    }
+                    message.contains("LED") -> {
+                        updateLog("ESP32 LED command: $message")
+                    }
+                    message.contains("Hello from ESP32") -> {
+                        updateLog("ESP32 connection confirmed: $message")
+                    }
                 }
             }
         }
@@ -202,8 +313,62 @@ class DashboardFragment : Fragment() {
                 updateLog("Error: $error")
                 binding.btnConnect.text = getString(R.string.connect)
                 binding.btnConnect.isEnabled = true
+                binding.btnTest.isEnabled = false
+                binding.btnLedOn.isEnabled = false
                 isConnected = false
             }
+        }
+    }
+    
+    private fun showDeviceList() {
+        val devices = bluetoothManager.getDiscoveredDevices()
+        if (devices.isEmpty()) {
+            updateLog("No devices found. Start scanning first.")
+            return
+        }
+        
+        val deviceNames = devices.map { device ->
+            val name = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) {
+                    try {
+                        device.name ?: "Unknown Device"
+                    } catch (e: SecurityException) {
+                        "Device ${device.address.takeLast(4)}"
+                    }
+                } else {
+                    "Device ${device.address.takeLast(4)}"
+                }
+            } else {
+                try {
+                    device.name ?: "Unknown Device"
+                } catch (e: SecurityException) {
+                    "Device ${device.address.takeLast(4)}"
+                }
+            }
+            "$name (${device.address})"
+        }
+        
+        val builder = androidx.appcompat.app.AlertDialog.Builder(requireContext())
+        builder.setTitle("Select ESP32 Device")
+        builder.setItems(deviceNames.toTypedArray()) { _, which ->
+            val selectedDevice = devices[which]
+            updateLog("Connecting to ${deviceNames[which]}...")
+            bluetoothManager.connectToDevice(selectedDevice)
+        }
+        builder.setNegativeButton("Cancel", null)
+        builder.show()
+    }
+    
+    private fun parseESP32Temperature(data: String) {
+        try {
+            // Handle ESP32 format: "Temp: 25.5°C"
+            val tempMatch = Regex("Temp:\\s*(\\d+\\.?\\d*)\\s*°C").find(data)
+            tempMatch?.let { match ->
+                val tempValue = match.groupValues[1].toFloatOrNull()
+                tempValue?.let { updateTemperature(it) }
+            }
+        } catch (e: Exception) {
+            updateLog("Error parsing ESP32 temperature: ${e.message}")
         }
     }
     
@@ -336,6 +501,13 @@ class DashboardFragment : Fragment() {
         // Initial log message
         updateLog("Application started")
         updateLog("Ready to connect to ESP32")
+        
+        // Check permissions on startup
+        if (!checkBluetoothPermissions()) {
+            updateLog("Bluetooth permissions not granted - please grant permissions to use the app")
+        } else {
+            updateLog("Bluetooth permissions are granted")
+        }
     }
     
     private fun setupChart() {
@@ -588,11 +760,13 @@ class DashboardFragment : Fragment() {
         // No need to set _binding to null with lateinit
     }
     
+    @Deprecated("Deprecated in Java")
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
         grantResults: IntArray
     ) {
+        @Suppress("DEPRECATION")
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (::bluetoothManager.isInitialized) {
             bluetoothManager.onRequestPermissionsResult(requestCode, permissions, grantResults)

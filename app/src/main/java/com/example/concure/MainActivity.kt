@@ -23,12 +23,35 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { /* granted -> no-op, alerts will work once granted */ }
     
+    // Bluetooth permissions launcher
+    private val requestBluetoothPermissions = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        Log.d("MainActivity", "Permission request result: $permissions")
+        val allGranted = permissions.entries.all { it.value }
+        if (allGranted) {
+            Log.d("MainActivity", "All Bluetooth permissions granted")
+            android.widget.Toast.makeText(this, "Bluetooth permissions granted!", android.widget.Toast.LENGTH_SHORT).show()
+        } else {
+            Log.w("MainActivity", "Some Bluetooth permissions denied")
+            val deniedPermissions = permissions.entries.filter { !it.value }.map { it.key }
+            Log.w("MainActivity", "Denied permissions: $deniedPermissions")
+            android.widget.Toast.makeText(this, "Bluetooth permissions denied. App may not work properly.", android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         
+        // Add debug logging
+        Log.d("MainActivity", "App starting - Android version: ${Build.VERSION.SDK_INT}")
+        Log.d("MainActivity", "Checking current permissions...")
+        
+        checkAndLogPermissions()
         requestNotificationPermissionIfNeeded()
+        requestBluetoothPermissionsIfNeeded()
         setupNavigation()
 
         // Menu click: open NotificationsActivity
@@ -49,6 +72,86 @@ class MainActivity : AppCompatActivity() {
                 requestNotifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
+    }
+    
+    private fun requestBluetoothPermissionsIfNeeded() {
+        val requiredPermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            arrayOf(
+                Manifest.permission.BLUETOOTH_SCAN,
+                Manifest.permission.BLUETOOTH_CONNECT,
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            )
+        } else {
+            arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.BLUETOOTH,
+                Manifest.permission.BLUETOOTH_ADMIN
+            )
+        }
+        
+        val permissionsToRequest = requiredPermissions.filter {
+            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+        }.toTypedArray()
+        
+        if (permissionsToRequest.isNotEmpty()) {
+            Log.d("MainActivity", "Requesting Bluetooth permissions: ${permissionsToRequest.joinToString()}")
+            Log.d("MainActivity", "Android version: ${Build.VERSION.SDK_INT}")
+            Log.d("MainActivity", "Required permissions: ${requiredPermissions.joinToString()}")
+            Log.d("MainActivity", "Missing permissions: ${permissionsToRequest.joinToString()}")
+            
+            // Show a toast to make it visible to user
+            android.widget.Toast.makeText(this, "Requesting Bluetooth permissions...", android.widget.Toast.LENGTH_LONG).show()
+            
+            requestBluetoothPermissions.launch(permissionsToRequest)
+        } else {
+            Log.d("MainActivity", "All Bluetooth permissions already granted")
+            android.widget.Toast.makeText(this, "Bluetooth permissions already granted", android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+    
+    fun hasBluetoothPermissions(): Boolean {
+        val requiredPermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            arrayOf(
+                Manifest.permission.BLUETOOTH_SCAN,
+                Manifest.permission.BLUETOOTH_CONNECT,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            )
+        } else {
+            arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.BLUETOOTH,
+                Manifest.permission.BLUETOOTH_ADMIN
+            )
+        }
+        
+        return requiredPermissions.all {
+            ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED
+        }
+    }
+    
+    fun checkAndLogPermissions() {
+        val requiredPermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            arrayOf(
+                Manifest.permission.BLUETOOTH_SCAN,
+                Manifest.permission.BLUETOOTH_CONNECT,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            )
+        } else {
+            arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.BLUETOOTH,
+                Manifest.permission.BLUETOOTH_ADMIN
+            )
+        }
+        
+        Log.d("MainActivity", "=== PERMISSION STATUS ===")
+        requiredPermissions.forEach { permission ->
+            val granted = ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+            Log.d("MainActivity", "$permission: ${if (granted) "GRANTED" else "DENIED"}")
+        }
+        Log.d("MainActivity", "=== END PERMISSION STATUS ===")
     }
     
     private fun setupNavigation() {
